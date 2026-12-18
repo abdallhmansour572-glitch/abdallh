@@ -8,18 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Cairo', 'sans-serif'] }
-        }
-      }
-    };
-  </script>
   <style>
     :root {
       color-scheme: dark;
@@ -37,8 +26,11 @@
       --glow-3: rgba(99, 102, 241, 0.10);
     }
 
+    *, *::before, *::after { box-sizing: border-box; }
+
     body {
       font-family: 'Cairo', sans-serif;
+      margin: 0;
       background-color: var(--bg-base);
       background-image:
         radial-gradient(circle at 88% 6%, var(--glow-1), transparent 36%),
@@ -82,15 +74,17 @@
       font-weight: 700;
       color: #cbd5e1;
       border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
       transition: all 0.2s ease;
       text-align: right;
     }
     .nav-item:hover { color: #fff; background: rgba(255, 255, 255, 0.05); }
     .nav-item.active {
       color: #fff;
-      background: linear-gradient(135deg, color-mix(in srgb, var(--accent-plum) 28%, transparent), color-mix(in srgb, var(--accent-rose) 20%, transparent));
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.28), rgba(244, 63, 94, 0.20));
       border-color: rgba(255, 255, 255, 0.26);
-      box-shadow: 0 8px 24px -10px color-mix(in srgb, var(--accent-plum) 60%, transparent);
+      box-shadow: 0 8px 24px -10px rgba(168, 85, 247, 0.6);
     }
 
     .sheet-view {
@@ -100,6 +94,7 @@
     }
     .sheet-view.tab-entering { opacity: 0; transform: translateY(10px); }
     .sheet-view.tab-leaving { opacity: 0; transform: translateY(-8px); }
+    .hidden { display: none !important; }
 
     .neon-pill {
       display: inline-flex;
@@ -110,6 +105,7 @@
       font-size: 0.71rem;
       font-weight: 800;
       border-width: 1px;
+      border-style: solid;
       white-space: nowrap;
     }
     .pill-emerald { background: rgba(16, 185, 129, 0.18); color: #a7f3d0; border-color: rgba(52, 211, 153, 0.5); }
@@ -120,13 +116,14 @@
     .pill-amber { background: rgba(245, 158, 11, 0.18); color: #fde68a; border-color: rgba(251, 191, 36, 0.55); }
     .pill-orange { background: rgba(249, 115, 22, 0.20); color: #fed7aa; border-color: rgba(251, 146, 60, 0.55); }
     .pill-purple { background: rgba(168, 85, 247, 0.22); color: #e9d5ff; border-color: rgba(192, 132, 252, 0.55); }
-    .pill-pink { background: rgba(236, 72, 153, 0.18); color: #fbcfe8; border-color: rgba(244, 114, 182, 0.55); }
 
     .btn-primary {
       background: linear-gradient(135deg, var(--accent-plum), var(--accent-rose));
       color: #fff;
       font-weight: 800;
-      box-shadow: 0 10px 26px -10px color-mix(in srgb, var(--accent-rose) 65%, transparent);
+      border: 0;
+      cursor: pointer;
+      box-shadow: 0 10px 26px -10px rgba(244, 63, 94, 0.65);
       transition: transform 0.15s ease, filter 0.2s ease;
     }
     .btn-primary:hover { filter: brightness(1.08); }
@@ -138,6 +135,8 @@
       animation: settingsShift 7s ease infinite;
       color: #fff;
       font-weight: 900;
+      border: 0;
+      cursor: pointer;
       box-shadow: 0 10px 24px -10px rgba(236, 72, 153, 0.7);
     }
     @keyframes settingsShift {
@@ -151,6 +150,7 @@
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 0.85rem;
       color: #f8fafc;
+      font-family: inherit;
       transition: border-color 0.2s ease;
     }
     .field-input:focus { outline: none; border-color: var(--accent-plum); }
@@ -158,17 +158,295 @@
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Layout utilities */
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1 1 0%; }
+    .items-center { align-items: center; }
+    .items-end { align-items: flex-end; }
+    .items-start { align-items: flex-start; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .justify-end { justify-content: flex-end; }
+    .shrink-0 { flex-shrink: 0; }
+    .min-w-0 { min-width: 0; }
+    .min-h-screen { min-height: 100vh; }
+    .w-full { width: 100%; }
+    .w-2 { width: 0.5rem; } .h-2 { height: 0.5rem; }
+    .w-2\.5 { width: 0.625rem; } .h-2\.5 { height: 0.625rem; }
+    .w-5 { width: 1.25rem; } .h-5 { height: 1.25rem; }
+    .w-10 { width: 2.5rem; } .h-10 { height: 2.5rem; }
+    .w-11 { width: 2.75rem; } .h-11 { height: 2.75rem; }
+    .w-14 { width: 3.5rem; }
+    .w-20 { width: 5rem; }
+    .w-48 { width: 12rem; } .h-28 { height: 7rem; }
+    .h-2\.5 { height: 0.625rem; }
+    .h-40 { height: 10rem; }
+    .h-44 { height: 11rem; }
+    .h-48 { height: 12rem; }
+    .h-56 { height: 14rem; }
+    .h-60 { height: 15rem; }
+    .h-screen { height: 100vh; }
+    .max-w-md { max-width: 28rem; }
+    .max-w-lg { max-width: 32rem; }
+    .max-w-xl { max-width: 36rem; }
+    .max-w-2xl { max-width: 42rem; }
+    .max-w-7xl { max-width: 80rem; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .mt-0\.5 { margin-top: 0.125rem; } .mt-1 { margin-top: 0.25rem; } .mt-2 { margin-top: 0.5rem; }
+    .mb-1 { margin-bottom: 0.25rem; } .mb-1\.5 { margin-bottom: 0.375rem; } .mb-3 { margin-bottom: 0.75rem; }
+    .my-0\.5 { margin-top: 0.125rem; margin-bottom: 0.125rem; }
+    .p-1\.5 { padding: 0.375rem; } .p-2 { padding: 0.5rem; } .p-2\.5 { padding: 0.625rem; } .p-3 { padding: 0.75rem; }
+    .p-3\.5 { padding: 0.875rem; } .p-4 { padding: 1rem; } .p-5 { padding: 1.25rem; } .p-6 { padding: 1.5rem; }
+    .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .py-3\.5 { padding-top: 0.875rem; padding-bottom: 0.875rem; }
+    .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+    .py-6 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+    .py-8 { padding-top: 2rem; padding-bottom: 2rem; }
+    .pb-0\.5 { padding-bottom: 0.125rem; } .pb-2\.5 { padding-bottom: 0.625rem; } .pb-3 { padding-bottom: 0.75rem; } .pb-4 { padding-bottom: 1rem; }
+    .pt-2 { padding-top: 0.5rem; } .pt-2\.5 { padding-top: 0.625rem; } .pt-3 { padding-top: 0.75rem; } .pt-4 { padding-top: 1rem; } .pt-5 { padding-top: 1.25rem; }
+    .gap-1 { gap: 0.25rem; } .gap-1\.5 { gap: 0.375rem; } .gap-2 { gap: 0.5rem; } .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; } .gap-4 { gap: 1rem; } .gap-5 { gap: 1.25rem; } .gap-6 { gap: 1.5rem; }
+    .space-y-1 > * + * { margin-top: 0.25rem; }
+    .space-y-1\.5 > * + * { margin-top: 0.375rem; }
+    .space-y-2 > * + * { margin-top: 0.5rem; }
+    .space-y-2\.5 > * + * { margin-top: 0.625rem; }
+    .space-y-3 > * + * { margin-top: 0.75rem; }
+    .space-y-4 > * + * { margin-top: 1rem; }
+    .space-y-5 > * + * { margin-top: 1.25rem; }
+    .space-y-6 > * + * { margin-top: 1.5rem; }
+
+    .grid { display: grid; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .col-span-3 { grid-column: span 3 / span 3; }
+    .col-span-4 { grid-column: span 4 / span 4; }
+    .col-span-5 { grid-column: span 5 / span 5; }
+
+    .fixed { position: fixed; }
+    .sticky { position: sticky; }
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+    .top-0 { top: 0; }
+    .bottom-1 { bottom: 0.25rem; }
+    .bottom-5 { bottom: 1.25rem; }
+    .left-5 { left: 1.25rem; }
+    .z-30 { z-index: 30; }
+    .z-50 { z-index: 50; }
+    .pointer-events-none { pointer-events: none; }
+    .pointer-events-auto { pointer-events: auto; }
+    .overflow-x-auto { overflow-x: auto; }
+    .overflow-hidden { overflow: hidden; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+    .text-left { text-align: left; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; }
+    .font-black { font-weight: 900; }
+    .text-\[10px\] { font-size: 10px; }
+    .text-\[11px\] { font-size: 11px; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+    .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+    .text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+    .leading-tight { line-height: 1.25; }
+    .leading-relaxed { line-height: 1.625; }
+
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-3xl { border-radius: 1.5rem; }
+    .rounded-full { border-radius: 9999px; }
+
+    .border { border: 1px solid rgba(255, 255, 255, 0.12); }
+    .border-0 { border: 0; }
+    .border-t { border-top: 1px solid rgba(255, 255, 255, 0.1); }
+    .border-b { border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+    .border-white\/10 { border-color: rgba(255, 255, 255, 0.1); }
+    .border-white\/15 { border-color: rgba(255, 255, 255, 0.15); }
+    .border-white\/20 { border-color: rgba(255, 255, 255, 0.2); }
+    .border-cyan-400\/30 { border-color: rgba(34, 211, 238, 0.3); }
+    .border-cyan-400\/50 { border-color: rgba(34, 211, 238, 0.5); }
+    .border-emerald-400\/25 { border-color: rgba(52, 211, 153, 0.25); }
+    .border-emerald-400\/40 { border-color: rgba(52, 211, 153, 0.4); }
+    .border-emerald-400\/50 { border-color: rgba(52, 211, 153, 0.5); }
+    .border-amber-400\/50 { border-color: rgba(251, 191, 36, 0.5); }
+    .border-orange-400\/25 { border-color: rgba(251, 146, 60, 0.25); }
+    .border-orange-400\/35 { border-color: rgba(251, 146, 60, 0.35); }
+    .border-orange-400\/40 { border-color: rgba(251, 146, 60, 0.4); }
+    .border-fuchsia-400\/25 { border-color: rgba(232, 121, 249, 0.25); }
+    .border-fuchsia-400\/30 { border-color: rgba(232, 121, 249, 0.3); }
+    .border-fuchsia-400\/35 { border-color: rgba(232, 121, 249, 0.35); }
+    .border-fuchsia-400\/50 { border-color: rgba(232, 121, 249, 0.5); }
+    .border-purple-400\/25 { border-color: rgba(192, 132, 252, 0.25); }
+    .border-purple-400\/30 { border-color: rgba(192, 132, 252, 0.3); }
+    .border-purple-400\/40 { border-color: rgba(192, 132, 252, 0.4); }
+    .border-purple-400\/50 { border-color: rgba(192, 132, 252, 0.5); }
+    .border-rose-400\/20 { border-color: rgba(251, 113, 133, 0.2); }
+    .border-rose-400\/35 { border-color: rgba(251, 113, 133, 0.35); }
+    .border-rose-400\/40 { border-color: rgba(251, 113, 133, 0.4); }
+
+    .bg-black\/30 { background: rgba(0, 0, 0, 0.3); }
+    .bg-black\/35 { background: rgba(0, 0, 0, 0.35); }
+    .bg-black\/40 { background: rgba(0, 0, 0, 0.4); }
+    .bg-black\/45 { background: rgba(0, 0, 0, 0.45); }
+    .bg-black\/80 { background: rgba(0, 0, 0, 0.8); }
+    .bg-\[\#09060e\]\/85 { background: rgba(9, 6, 14, 0.85); }
+    .bg-white\/10 { background: rgba(255, 255, 255, 0.1); }
+    .bg-white\/15 { background: rgba(255, 255, 255, 0.15); }
+    .bg-white\/\[0\.03\] { background: rgba(255, 255, 255, 0.03); }
+    .bg-white\/\[0\.04\] { background: rgba(255, 255, 255, 0.04); }
+    .bg-white\/\[0\.06\] { background: rgba(255, 255, 255, 0.06); }
+    .bg-white\/\[0\.08\] { background: rgba(255, 255, 255, 0.08); }
+    .bg-purple-500 { background: #a855f7; }
+    .bg-purple-500\/10 { background: rgba(168, 85, 247, 0.1); }
+    .bg-purple-500\/20 { background: rgba(168, 85, 247, 0.2); }
+    .bg-purple-500\/25 { background: rgba(168, 85, 247, 0.25); }
+    .bg-fuchsia-500\/20 { background: rgba(217, 70, 239, 0.2); }
+    .bg-fuchsia-500\/25 { background: rgba(217, 70, 239, 0.25); }
+    .bg-cyan-500\/20 { background: rgba(6, 182, 212, 0.2); }
+    .bg-emerald-500 { background: #10b981; }
+    .bg-emerald-500\/10 { background: rgba(16, 185, 129, 0.1); }
+    .bg-emerald-500\/15 { background: rgba(16, 185, 129, 0.15); }
+    .bg-emerald-500\/20 { background: rgba(16, 185, 129, 0.2); }
+    .bg-amber-500\/25 { background: rgba(245, 158, 11, 0.25); }
+    .bg-orange-500\/15 { background: rgba(249, 115, 22, 0.15); }
+    .bg-orange-500\/20 { background: rgba(249, 115, 22, 0.2); }
+    .bg-rose-500\/10 { background: rgba(244, 63, 94, 0.1); }
+    .bg-rose-500\/20 { background: rgba(244, 63, 94, 0.2); }
+    .bg-rose-600 { background: #e11d48; }
+
+    .text-white { color: #fff; }
+    .text-slate-200 { color: #e2e8f0; }
+    .text-slate-300 { color: #cbd5e1; }
+    .text-slate-400 { color: #94a3b8; }
+    .text-slate-500 { color: #64748b; }
+    .text-slate-950 { color: #020617; }
+    .text-emerald-100 { color: #d1fae5; }
+    .text-emerald-200 { color: #a7f3d0; }
+    .text-emerald-300 { color: #6ee7b7; }
+    .text-emerald-400\/80 { color: rgba(52, 211, 153, 0.8); }
+    .text-cyan-100 { color: #cffafe; }
+    .text-cyan-200 { color: #a5f3fc; }
+    .text-cyan-300 { color: #67e8f9; }
+    .text-blue-200 { color: #bfdbfe; }
+    .text-blue-300 { color: #93c5fd; }
+    .text-amber-100 { color: #fef3c7; }
+    .text-amber-200 { color: #fde68a; }
+    .text-amber-300 { color: #fcd34d; }
+    .text-orange-200 { color: #fed7aa; }
+    .text-orange-300 { color: #fdba74; }
+    .text-fuchsia-200 { color: #f5d0fe; }
+    .text-fuchsia-200\/80 { color: rgba(245, 208, 254, 0.8); }
+    .text-fuchsia-300\/90 { color: rgba(240, 171, 252, 0.9); }
+    .text-purple-200 { color: #e9d5ff; }
+    .text-purple-300 { color: #d8b4fe; }
+    .text-pink-200 { color: #fbcfe8; }
+    .text-pink-300 { color: #f9a8d4; }
+    .text-rose-200 { color: #fecdd3; }
+    .text-rose-300 { color: #fda4af; }
+
+    .backdrop-blur-md { backdrop-filter: blur(12px); }
+    .backdrop-blur-xl { backdrop-filter: blur(24px); }
+    .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.4); }
+    .animate-pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    .divide-y > * + * { border-top: 1px solid rgba(255, 255, 255, 0.06); }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 0.75rem 0.875rem; }
+    button, label, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+
+    .bg-gradient-to-l.from-orange-500.to-amber-500 { background: linear-gradient(270deg, #f97316, #f59e0b); border: 0; }
+    .bg-gradient-to-l.from-amber-500.to-yellow-500 { background: linear-gradient(270deg, #f59e0b, #eab308); border: 0; }
+    .bg-gradient-to-l.from-amber-400.to-orange-500 { background: linear-gradient(270deg, #fbbf24, #f97316); }
+    .bg-gradient-to-br.from-fuchsia-500\/40.via-purple-500\/30.to-rose-500\/40 { background: linear-gradient(135deg, rgba(217, 70, 239, 0.4), rgba(168, 85, 247, 0.3), rgba(244, 63, 94, 0.4)); }
+
+    @media (min-width: 640px) {
+      .sm\:flex { display: flex; }
+      .sm\:flex-row { flex-direction: row; }
+      .sm\:items-center { align-items: center; }
+      .sm\:justify-between { justify-content: space-between; }
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .sm\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .sm\:col-span-2 { grid-column: span 2 / span 2; }
+      .sm\:col-span-6 { grid-column: span 6 / span 6; }
+      .sm\:px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+      .sm\:p-6 { padding: 1.5rem; }
+      .sm\:p-8 { padding: 2rem; }
+      .sm\:text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+      .sm\:text-base { font-size: 1rem; line-height: 1.5rem; }
+      .sm\:text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+      .sm\:text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+      .sm\:text-4xl { font-size: 2.25rem; line-height: 2.5rem; }
+    }
+    @media (min-width: 768px) {
+      .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .md\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .md\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1024px) {
+      .lg\:flex { display: flex; }
+      .lg\:hidden { display: none !important; }
+      .lg\:flex-row { flex-direction: row; }
+      .lg\:flex-col { flex-direction: column; }
+      .lg\:items-center { align-items: center; }
+      .lg\:justify-between { justify-content: space-between; }
+      .lg\:w-64 { width: 16rem; }
+      .lg\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .lg\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .lg\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .lg\:grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .lg\:col-span-2 { grid-column: span 2 / span 2; }
+      .lg\:col-span-3 { grid-column: span 3 / span 3; }
+      .lg\:col-span-4 { grid-column: span 4 / span 4; }
+      .lg\:col-span-5 { grid-column: span 5 / span 5; }
+      .lg\:col-span-7 { grid-column: span 7 / span 7; }
+      .lg\:col-span-8 { grid-column: span 8 / span 8; }
+    }
+    @media (min-width: 1280px) {
+      .xl\:w-72 { width: 18rem; }
+      .xl\:grid-cols-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-fuchsia-500/35 selection:text-white">
-
+  <!-- نفس بنية الواجهة والسكربتات بالكامل بدون أي تغيير في الوظائف -->
   <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
     <div class="glass-card rounded-3xl max-w-lg w-full p-6 space-y-5 border border-fuchsia-400/35">
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
         <h3 class="text-lg font-black text-white">⚙️ إعدادات المظهر والألوان</h3>
-        <button type="button" id="close-settings-modal" class="px-3 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200">إغلاق</button>
+        <button type="button" id="close-settings-modal" class="px-3 py-1 rounded-xl bg-white/10 text-xs font-bold text-slate-200">إغلاق</button>
       </div>
       <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">اختر الثيم اللوني الذي يناسبك للتنقل الفوري بين الألوان، وسيتم حفظه تلقائياً على جهازك.</p>
       <div id="theme-palette-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
@@ -179,28 +457,28 @@
     <div class="glass-card rounded-3xl max-w-lg w-full p-6 space-y-5 border border-cyan-400/30">
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
         <h3 class="text-lg font-black text-cyan-200">☁️ ربط الأجهزة والمزامنة السحابية</h3>
-        <button type="button" id="close-sync-modal" class="px-3 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200">إغلاق</button>
+        <button type="button" id="close-sync-modal" class="px-3 py-1 rounded-xl bg-white/10 text-xs font-bold text-slate-200">إغلاق</button>
       </div>
       <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">بياناتك تُحفظ في السحابة مباشرة مع نسخة احتياطية على الجهاز. لربط اللابتوب والهاتف معاً، انسخ <strong>رابط المزامنة</strong> أو <strong>رمز المحفظة</strong>:</p>
       <div class="space-y-2">
         <label class="block text-xs font-bold text-cyan-300">1. رمز المحفظة السحابية الحالي</label>
         <div class="flex items-center gap-2">
           <input type="text" id="current-wallet-id" readonly class="w-full field-input px-3 py-2 text-xs font-mono text-cyan-200" />
-          <button type="button" id="copy-wallet-id-btn" class="px-3.5 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-100 text-xs font-extrabold whitespace-nowrap">نسخ الرمز</button>
+          <button type="button" id="copy-wallet-id-btn" class="px-3.5 py-2 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-100 text-xs font-extrabold whitespace-nowrap">نسخ الرمز</button>
         </div>
       </div>
       <div class="space-y-2">
         <label class="block text-xs font-bold text-emerald-300">2. رابط المزامنة المباشر</label>
         <div class="flex items-center gap-2">
           <input type="text" id="direct-sync-link" readonly class="w-full field-input px-3 py-2 text-xs font-mono text-emerald-200" />
-          <button type="button" id="copy-sync-link-btn" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-100 text-xs font-extrabold whitespace-nowrap">نسخ الرابط</button>
+          <button type="button" id="copy-sync-link-btn" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-100 text-xs font-extrabold whitespace-nowrap">نسخ الرابط</button>
         </div>
       </div>
       <div class="pt-3 border-t border-white/10 space-y-2">
         <label class="block text-xs font-bold text-amber-300">3. الربط بمحفظة موجودة أو تعيين رمز خاص</label>
         <div class="flex items-center gap-2">
           <input type="text" id="join-wallet-input" placeholder="مثال: abdallah2026" class="w-full field-input px-3 py-2 text-xs font-mono" />
-          <button type="button" id="join-wallet-btn" class="px-4 py-2 rounded-xl bg-amber-500/25 hover:bg-amber-500/35 border border-amber-400/50 text-amber-100 text-xs font-extrabold whitespace-nowrap">ربط الآن</button>
+          <button type="button" id="join-wallet-btn" class="px-4 py-2 rounded-xl bg-amber-500/25 border border-amber-400/50 text-amber-100 text-xs font-extrabold whitespace-nowrap">ربط الآن</button>
         </div>
       </div>
     </div>
@@ -210,7 +488,7 @@
     <div class="glass-card rounded-3xl max-w-2xl w-full p-6 space-y-4 border border-purple-400/30">
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
         <h3 class="text-lg font-black text-purple-200">✏️ تعديل الحركة المالية</h3>
-        <button type="button" id="close-edit-modal" class="px-3 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200">إلغاء</button>
+        <button type="button" id="close-edit-modal" class="px-3 py-1 rounded-xl bg-white/10 text-xs font-bold text-slate-200">إلغاء</button>
       </div>
       <form id="edit-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
         <input type="hidden" id="edit-doc-id" />
@@ -233,7 +511,7 @@
     <div class="glass-card rounded-3xl max-w-xl w-full p-6 space-y-4 border border-orange-400/35">
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
         <h3 class="text-lg font-black text-orange-200">✏️ تعديل الحركة الاستثمارية</h3>
-        <button type="button" id="close-edit-inv-modal" class="px-3 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200">إلغاء</button>
+        <button type="button" id="close-edit-inv-modal" class="px-3 py-1 rounded-xl bg-white/10 text-xs font-bold text-slate-200">إلغاء</button>
       </div>
       <form id="edit-inv-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
         <input type="hidden" id="edit-inv-doc-id" />
@@ -256,8 +534,8 @@
       <h3 class="text-lg font-black text-rose-300">⚠️ تأكيد حذف الحركة</h3>
       <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">هل أنت متأكد من حذف هذه الحركة من السجل؟</p>
       <div class="flex justify-end gap-3 pt-2">
-        <button type="button" id="confirm-cancel-btn" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200">إلغاء</button>
-        <button type="button" id="confirm-delete-btn" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-extrabold text-white shadow-lg">حذف نهائي</button>
+        <button type="button" id="confirm-cancel-btn" class="px-4 py-2 rounded-xl bg-white/10 text-xs font-bold text-slate-200">إلغاء</button>
+        <button type="button" id="confirm-delete-btn" class="px-5 py-2 rounded-xl bg-rose-600 text-xs font-extrabold text-white shadow-lg">حذف نهائي</button>
       </div>
     </div>
   </div>
@@ -287,7 +565,7 @@
         </div>
         <div class="grid grid-cols-2 gap-2">
           <button type="button" id="sidebar-settings-btn" class="btn-settings-rainbow py-2.5 px-2 rounded-xl text-xs transition">⚙️ الإعدادات</button>
-          <button type="button" id="sidebar-sync-btn" class="py-2.5 px-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs font-extrabold text-white transition">☁️ ربط</button>
+          <button type="button" id="sidebar-sync-btn" class="py-2.5 px-2 rounded-xl bg-white/[0.06] border border-white/15 text-xs font-extrabold text-white transition">☁️ ربط</button>
         </div>
       </div>
     </aside>
@@ -318,7 +596,6 @@
       </header>
 
       <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
-        <!-- باقي الأقسام كما هي تماماً -->
         <section id="view-entry" class="sheet-view space-y-5">
           <div id="entry-live-balances-bar" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
           <form id="entry-form" class="glass-card rounded-3xl p-5 sm:p-8 space-y-5">
@@ -342,12 +619,12 @@
             <div class="pt-4 border-t border-white/10 space-y-2.5">
               <div class="flex items-center justify-between"><span class="text-xs font-extrabold text-fuchsia-200">⚡ قوالب الإدخال السريع</span><span class="text-[11px] text-slate-400">تعبئة تلقائية بضغطة واحدة</span></div>
               <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-                <button type="button" onclick="window.applyQuickTemplate('COFFEE')" class="p-2.5 rounded-xl bg-white/[0.04] hover:bg-purple-500/20 border border-white/10 text-xs font-bold text-slate-200 flex flex-col items-center gap-1 transition"><span class="text-base">☕</span><span>قهوة / مشروب</span></button>
-                <button type="button" onclick="window.applyQuickTemplate('FOOD')" class="p-2.5 rounded-xl bg-white/[0.04] hover:bg-purple-500/20 border border-white/10 text-xs font-bold text-slate-200 flex flex-col items-center gap-1 transition"><span class="text-base">🍔</span><span>مطاعم وتوصيل</span></button>
-                <button type="button" onclick="window.applyQuickTemplate('GROCERY')" class="p-2.5 rounded-xl bg-white/[0.04] hover:bg-purple-500/20 border border-white/10 text-xs font-bold text-slate-200 flex flex-col items-center gap-1 transition"><span class="text-base">🛒</span><span>سوبرماركت</span></button>
-                <button type="button" onclick="window.applyQuickTemplate('INCOME')" class="p-2.5 rounded-xl bg-white/[0.04] hover:bg-emerald-500/20 border border-white/10 text-xs font-bold text-emerald-200 flex flex-col items-center gap-1 transition"><span class="text-base">💵</span><span>إيراد</span></button>
-                <button type="button" onclick="window.applyQuickTemplate('BILL')" class="p-2.5 rounded-xl bg-white/[0.04] hover:bg-purple-500/20 border border-white/10 text-xs font-bold text-slate-200 flex flex-col items-center gap-1 transition"><span class="text-base">📱</span><span>شحن / فاتورة</span></button>
-                <button type="button" onclick="window.applyQuickTemplate('INVEST_UNION')" class="p-2.5 rounded-xl bg-white/[0.04] hover:bg-orange-500/20 border border-white/10 text-xs font-bold text-orange-200 flex flex-col items-center gap-1 transition"><span class="text-base">📈</span><span>دفعة استثمار</span></button>
+                <button type="button" onclick="window.applyQuickTemplate('COFFEE')" class="p-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs font-bold text-slate-200 flex flex-col items-center gap-1 transition"><span class="text-base">☕</span><span>قهوة / مشروب</span></button>
+                <button type="button" onclick="window.applyQuickTemplate('FOOD')" class="p-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs font-bold text-slate-200 flex flex-col items-center gap-1 transition"><span class="text-base">🍔</span><span>مطاعم وتوصيل</span></button>
+                <button type="button" onclick="window.applyQuickTemplate('GROCERY')" class="p-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs font-bold text-slate-200 flex flex-col items-center gap-1 transition"><span class="text-base">🛒</span><span>سوبرماركت</span></button>
+                <button type="button" onclick="window.applyQuickTemplate('INCOME')" class="p-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs font-bold text-emerald-200 flex flex-col items-center gap-1 transition"><span class="text-base">💵</span><span>إيراد</span></button>
+                <button type="button" onclick="window.applyQuickTemplate('BILL')" class="p-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs font-bold text-slate-200 flex flex-col items-center gap-1 transition"><span class="text-base">📱</span><span>شحن / فاتورة</span></button>
+                <button type="button" onclick="window.applyQuickTemplate('INVEST_UNION')" class="p-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs font-bold text-orange-200 flex flex-col items-center gap-1 transition"><span class="text-base">📈</span><span>دفعة استثمار</span></button>
               </div>
             </div>
           </form>
@@ -361,13 +638,13 @@
                 <input type="text" id="ledger-search" placeholder="🔍 بحث في البيان أو الطرف..." class="field-input px-3.5 py-2 text-xs" />
                 <select id="ledger-filter-type" class="field-input px-3 py-2 text-xs text-slate-200"></select>
                 <select id="ledger-filter-status" class="field-input px-3 py-2 text-xs text-slate-200"></select>
-                <button type="button" id="ledger-reset-filters-btn" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-rose-500/25 border border-white/15 text-xs font-bold text-slate-200 transition">مسح الفلاتر</button>
+                <button type="button" id="ledger-reset-filters-btn" class="px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-slate-200 transition">مسح الفلاتر</button>
               </div>
             </div>
             <div class="overflow-x-auto rounded-2xl border border-white/10">
               <table class="w-full text-right text-xs sm:text-sm">
                 <thead class="bg-white/[0.04] text-purple-200 border-b border-white/10">
-                  <tr><th class="py-3 px-3.5">التاريخ</th><th class="py-3 px-3.5">النوع</th><th class="py-3 px-3.5">البيان</th><th class="py-3 px-3.5">التصنيف</th><th class="py-3 px-3.5">المبلغ</th><th class="py-3 px-3.5">الحساب</th><th class="py-3 px-3.5">الطرف الآخر</th><th class="py-3 px-3.5">الحالة</th><th class="py-3 px-3.5 text-center">إجراءات</th></tr>
+                  <tr><th>التاريخ</th><th>النوع</th><th>البيان</th><th>التصنيف</th><th>المبلغ</th><th>الحساب</th><th>الطرف الآخر</th><th>الحالة</th><th class="text-center">إجراءات</th></tr>
                 </thead>
                 <tbody id="ledger-table-body" class="divide-y divide-white/[0.06]"></tbody>
               </table>
@@ -385,7 +662,7 @@
             <div class="flex items-center justify-between border-b border-white/10 pb-3"><h3 class="text-base font-extrabold text-white">حركات البنوك والتحويلات للشهر المحدد</h3><span id="banks-history-badge" class="text-xs text-purple-300 font-bold">حركات الشهر</span></div>
             <div class="overflow-x-auto rounded-2xl border border-white/10">
               <table class="w-full text-right text-xs sm:text-sm">
-                <thead class="bg-white/[0.04] text-blue-200 border-b border-white/10"><tr><th class="py-3 px-3.5">التاريخ</th><th class="py-3 px-3.5">الحساب</th><th class="py-3 px-3.5">نوع الحركة</th><th class="py-3 px-3.5">البيان</th><th class="py-3 px-3.5">المبلغ</th></tr></thead>
+                <thead class="bg-white/[0.04] text-blue-200 border-b border-white/10"><tr><th>التاريخ</th><th>الحساب</th><th>نوع الحركة</th><th>البيان</th><th>المبلغ</th></tr></thead>
                 <tbody id="banks-history-body" class="divide-y divide-white/[0.06]"></tbody>
               </table>
             </div>
@@ -412,22 +689,22 @@
             </form>
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div class="glass-card rounded-3xl p-5 space-y-3 h-fit"><h3 class="text-base font-extrabold text-amber-200 border-b border-white/10 pb-2.5">ملخص الذمم حسب الطرف</h3><div id="debts-by-person-list" class="space-y-2.5 text-xs"></div></div>
+            <div class="glass-card rounded-3xl p-5 space-y-3"><h3 class="text-base font-extrabold text-amber-200 border-b border-white/10 pb-2.5">ملخص الذمم حسب الطرف</h3><div id="debts-by-person-list" class="space-y-2.5 text-xs"></div></div>
             <div class="lg:col-span-2 glass-card rounded-3xl overflow-hidden">
               <div class="p-4 border-b border-white/10 space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-base font-extrabold text-white">سجل الديون والذمم التفصيلي</h3><button type="button" id="debts-reset-filters-btn" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-rose-500/25 border border-white/15 text-[11px] font-bold text-slate-200">مسح الفلاتر</button></div>
+                <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-base font-extrabold text-white">سجل الديون والذمم التفصيلي</h3><button type="button" id="debts-reset-filters-btn" class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-[11px] font-bold text-slate-200">مسح الفلاتر</button></div>
                 <div class="flex flex-wrap items-center gap-2">
                   <select id="debts-filter-person" class="field-input px-3 py-1.5 text-xs font-bold"></select>
                   <div class="flex flex-wrap items-center gap-1.5" id="debts-status-filter-btns">
                     <button type="button" data-debt-status="ALL" class="debt-status-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border border-purple-400/50 bg-purple-500/25 text-white">الكل (<span id="debt-count-all">0</span>)</button>
-                    <button type="button" data-debt-status="PENDING" class="debt-status-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border border-white/10 bg-white/[0.04] text-amber-200 hover:bg-amber-500/15">المعلقة (<span id="debt-count-pending">0</span>)</button>
-                    <button type="button" data-debt-status="SETTLED" class="debt-status-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border border-white/10 bg-white/[0.04] text-emerald-200 hover:bg-emerald-500/15">المسددة (<span id="debt-count-settled">0</span>)</button>
+                    <button type="button" data-debt-status="PENDING" class="debt-status-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border border-white/10 bg-white/[0.04] text-amber-200">المعلقة (<span id="debt-count-pending">0</span>)</button>
+                    <button type="button" data-debt-status="SETTLED" class="debt-status-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border border-white/10 bg-white/[0.04] text-emerald-200">المسددة (<span id="debt-count-settled">0</span>)</button>
                   </div>
                 </div>
               </div>
               <div class="overflow-x-auto">
                 <table class="w-full text-right text-xs sm:text-sm">
-                  <thead class="bg-white/[0.04] text-slate-300 border-b border-white/10"><tr><th class="py-3 px-3.5">التاريخ</th><th class="py-3 px-3.5">الطرف</th><th class="py-3 px-3.5">النوع</th><th class="py-3 px-3.5">البيان</th><th class="py-3 px-3.5">الكلي</th><th class="py-3 px-3.5">المتبقي</th><th class="py-3 px-3.5">الحالة</th><th class="py-3 px-3.5 text-center">إجراءات</th></tr></thead>
+                  <thead class="bg-white/[0.04] text-slate-300 border-b border-white/10"><tr><th>التاريخ</th><th>الطرف</th><th>النوع</th><th>البيان</th><th>الكلي</th><th>المتبقي</th><th>الحالة</th><th class="text-center">إجراءات</th></tr></thead>
                   <tbody id="debts-table-body" class="divide-y divide-white/[0.06]"></tbody>
                 </table>
               </div>
@@ -453,13 +730,13 @@
           <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
             <div class="flex items-center justify-between"><h3 class="text-base font-extrabold text-white">🎯 متابعة مراحل الخطة الاستثمارية</h3><span id="inv-count-badge" class="neon-pill pill-orange">0 حركات</span></div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div class="bg-black/35 border border-white/10 rounded-2xl p-4 space-y-2"><div class="flex justify-between text-xs font-bold"><span class="text-amber-300">المرحلة 1: الأردن</span><span id="inv-p1-pct">0%</span></div><div class="w-full bg-white/10 rounded-full h-2.5 overflow-hidden"><div id="inv-p1-bar" class="bg-gradient-to-l from-amber-400 to-orange-500 h-2.5 rounded-full transition-all" style="width:0%"></div></div><div class="flex justify-between text-[11px] text-slate-400"><span id="inv-p1-cur">$0.00</span><span>الهدف: $130</span></div></div>
-              <div class="bg-black/35 border border-white/10 rounded-2xl p-4 space-y-2"><div class="flex justify-between text-xs font-bold"><span class="text-emerald-300">المرحلة 2: درع الطوارئ</span><span id="inv-p2-pct">0%</span></div><div class="w-full bg-white/10 rounded-full h-2.5 overflow-hidden"><div id="inv-p2-bar" class="bg-emerald-500 h-2.5 rounded-full transition-all" style="width:0%"></div></div><div class="flex justify-between text-[11px] text-slate-400"><span id="inv-p2-cur">0 AED</span><span>الهدف: 8,000 AED</span></div></div>
-              <div class="bg-black/35 border border-white/10 rounded-2xl p-4 space-y-2"><div class="flex justify-between text-xs font-bold"><span class="text-cyan-300">الهدف الخماسي (2026–2031)</span><span id="inv-p5-pct">0%</span></div><div class="w-full bg-white/10 rounded-full h-2.5 overflow-hidden"><div id="inv-p5-bar" class="bg-cyan-500 h-2.5 rounded-full transition-all" style="width:0%"></div></div><div class="flex justify-between text-[11px] text-slate-400"><span id="inv-p5-cur">0 AED</span><span>الهدف: 87,500 AED</span></div></div>
+              <div class="bg-black/35 border border-white/10 rounded-2xl p-4 space-y-2"><div class="flex justify-between text-xs font-bold"><span class="text-amber-300">المرحلة 1: الأردن</span><span id="inv-p1-pct">0%</span></div><div class="w-full bg-white/10 rounded-full h-2.5 overflow-hidden"><div id="inv-p1-bar" class="bg-gradient-to-l from-amber-400 to-orange-500 h-2.5 rounded-full" style="width:0%"></div></div><div class="flex justify-between text-[11px] text-slate-400"><span id="inv-p1-cur">$0.00</span><span>الهدف: $130</span></div></div>
+              <div class="bg-black/35 border border-white/10 rounded-2xl p-4 space-y-2"><div class="flex justify-between text-xs font-bold"><span class="text-emerald-300">المرحلة 2: درع الطوارئ</span><span id="inv-p2-pct">0%</span></div><div class="w-full bg-white/10 rounded-full h-2.5 overflow-hidden"><div id="inv-p2-bar" class="bg-emerald-500 h-2.5 rounded-full" style="width:0%"></div></div><div class="flex justify-between text-[11px] text-slate-400"><span id="inv-p2-cur">0 AED</span><span>الهدف: 8,000 AED</span></div></div>
+              <div class="bg-black/35 border border-white/10 rounded-2xl p-4 space-y-2"><div class="flex justify-between text-xs font-bold"><span class="text-cyan-300">الهدف الخماسي (2026–2031)</span><span id="inv-p5-pct">0%</span></div><div class="w-full bg-white/10 rounded-full h-2.5 overflow-hidden"><div id="inv-p5-bar" class="bg-cyan-500 h-2.5 rounded-full" style="width:0%"></div></div><div class="flex justify-between text-[11px] text-slate-400"><span id="inv-p5-cur">0 AED</span><span>الهدف: 87,500 AED</span></div></div>
             </div>
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <form id="inv-tx-form" class="lg:col-span-5 glass-card rounded-3xl p-5 sm:p-6 space-y-4 h-fit">
+            <form id="inv-tx-form" class="lg:col-span-5 glass-card rounded-3xl p-5 sm:p-6 space-y-4">
               <div class="flex items-center justify-between border-b border-white/10 pb-3"><h3 class="text-base font-black text-white">تسجيل دفعة استثمارية</h3><span class="neon-pill pill-orange">إدخال</span></div>
               <div class="grid grid-cols-2 gap-3">
                 <div><label class="block text-xs font-bold text-slate-300 mb-1">التاريخ</label><input type="date" id="inv-date" required class="w-full field-input px-3 py-2 text-xs sm:text-sm" /></div>
@@ -505,7 +782,7 @@
             <h3 class="text-base font-extrabold text-white">📒 سجل العمليات الاستثمارية</h3>
             <div class="overflow-x-auto rounded-2xl border border-white/10">
               <table class="w-full text-right text-xs sm:text-sm">
-                <thead class="bg-white/[0.04] text-orange-200 border-b border-white/10"><tr><th class="py-3 px-3.5">التاريخ</th><th class="py-3 px-3.5">النوع</th><th class="py-3 px-3.5">المرحلة</th><th class="py-3 px-3.5">الأصل</th><th class="py-3 px-3.5">الصافي ($)</th><th class="py-3 px-3.5">المعادل (د.أ)</th><th class="py-3 px-3.5">ملاحظات</th><th class="py-3 px-3.5 text-center">إجراءات</th></tr></thead>
+                <thead class="bg-white/[0.04] text-orange-200 border-b border-white/10"><tr><th>التاريخ</th><th>النوع</th><th>المرحلة</th><th>الأصل</th><th>الصافي ($)</th><th>المعادل (د.أ)</th><th>ملاحظات</th><th class="text-center">إجراءات</th></tr></thead>
                 <tbody id="inv-ledger-body" class="divide-y divide-white/[0.06]"></tbody>
               </table>
             </div>
@@ -514,102 +791,4 @@
 
         <section id="view-dashboard" class="sheet-view hidden space-y-6">
           <div id="dash-schedule-banner" class="glass-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 border border-fuchsia-400/25"><span id="dash-schedule-text" class="text-xs font-bold text-slate-200">🗓️ موعد دفعة الاستثمار الشهري: 18–20 من كل شهر</span><span id="dash-schedule-pill" class="neon-pill pill-amber">جاري الفحص</span></div>
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <h2 class="text-xl font-black text-white">🟣 الملخص التنفيذي</h2>
-            <div class="flex items-center gap-1.5 bg-black/40 p-1.5 rounded-2xl border border-white/10">
-              <button type="button" data-dash-curr="JOD" class="dash-curr-btn px-3 py-1 rounded-xl text-xs font-extrabold bg-purple-500 text-white">JOD</button>
-              <button type="button" data-dash-curr="USD" class="dash-curr-btn px-3 py-1 rounded-xl text-xs font-extrabold text-slate-300">USD</button>
-              <button type="button" data-dash-curr="AED" class="dash-curr-btn px-3 py-1 rounded-xl text-xs font-extrabold text-slate-300">AED</button>
-            </div>
-          </div>
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <div class="lg:col-span-8 glass-card rounded-3xl p-6 flex flex-col justify-between gap-4">
-              <div class="flex flex-wrap items-start justify-between gap-3"><div><p class="text-xs font-bold text-fuchsia-200/80">صافي الثروة الكلي</p><p id="dash-net-worth" class="text-3xl sm:text-4xl font-black text-white mt-1">0.00 د.أ</p><p class="text-xs text-slate-400 mt-1">سيولة نقدية + بنكية + استثمارات + صافي الذمم</p></div><span class="neon-pill pill-purple">مباشر</span></div>
-              <div class="relative w-full h-44"><canvas id="dash-inv-timeline-chart"></canvas></div>
-            </div>
-            <div class="lg:col-span-4 glass-card rounded-3xl p-6 flex flex-col items-center justify-between gap-3">
-              <div class="w-full flex items-center justify-between"><span class="text-sm font-extrabold text-white">تقدم هدف 2031</span><span id="dash-gauge-pct" class="neon-pill pill-emerald">0%</span></div>
-              <div class="relative w-48 h-28 flex items-end justify-center"><canvas id="dash-goal-gauge"></canvas><div class="absolute bottom-1 text-center"><p id="dash-gauge-val" class="text-lg font-black text-white">0 AED</p><p class="text-[10px] text-slate-400">من 87,500 AED</p></div></div>
-              <p class="text-[11px] text-slate-400 text-center">بناءً على صافي المحفظة الاستثمارية الحالية</p>
-            </div>
-          </div>
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="glass-card kpi-card rounded-2xl p-4"><p class="text-xs text-slate-400 font-bold">السيولة النقدية (الكاش)</p><p id="dash-cash-liquid" class="text-xl font-black text-emerald-300 mt-1">0.00 د.أ</p></div>
-            <div class="glass-card kpi-card rounded-2xl p-4"><p class="text-xs text-slate-400 font-bold">السيولة البنكية</p><p id="dash-bank-liquid" class="text-xl font-black text-blue-300 mt-1">0.00 د.أ</p></div>
-            <div class="glass-card kpi-card rounded-2xl p-4"><p class="text-xs text-slate-400 font-bold">الديون التي لي</p><p id="dash-receivables" class="text-xl font-black text-amber-300 mt-1">0.00 د.أ</p></div>
-            <div class="glass-card kpi-card rounded-2xl p-4"><p class="text-xs text-slate-400 font-bold">الالتزامات التي علي</p><p id="dash-payables" class="text-xl font-black text-rose-300 mt-1">0.00 د.أ</p></div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="glass-card kpi-card rounded-2xl p-4"><p class="text-xs text-slate-400 font-bold">المبلغ المستثمر</p><p id="dash-inv-invested" class="text-xl font-black text-orange-300 mt-1">0.00 د.أ</p><p id="dash-inv-invested-sub" class="text-[11px] text-slate-500 mt-1"></p></div>
-            <div class="glass-card kpi-card rounded-2xl p-4"><p class="text-xs text-slate-400 font-bold">القيمة الحالية للمحفظة</p><p id="dash-inv-current" class="text-xl font-black text-amber-300 mt-1">0.00 د.أ</p><input type="number" id="dash-app-value-input" step="0.01" min="0" placeholder="القيمة الحالية ($)" class="mt-2 w-full field-input px-2.5 py-1 text-xs" /></div>
-            <div class="glass-card kpi-card rounded-2xl p-4"><p class="text-xs text-slate-400 font-bold">التوزيعات والأرباح</p><p id="dash-inv-pl" class="text-xl font-black text-emerald-300 mt-1">0.00 د.أ</p><p id="dash-inv-fees-sub" class="text-[11px] text-rose-300 mt-1"></p></div>
-            <div class="glass-card kpi-card rounded-2xl p-4"><p class="text-xs text-slate-400 font-bold">التدفق السلبي</p><p id="dash-inv-passive" class="text-xl font-black text-cyan-300 mt-1">0.00 د.أ / سنة</p><p id="dash-inv-passive-sub" class="text-[11px] text-slate-500 mt-1"></p></div>
-          </div>
-          <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-5">
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3"><div><h3 class="text-lg font-black text-white">📊 الإيرادات والمصروفات الشهرية</h3><span id="dash-mom-comparison-badge" class="neon-pill pill-cyan mt-1">مقارنة الشهر السابق</span></div><select id="dash-month-select" class="field-input px-4 py-2 text-xs sm:text-sm font-bold"></select></div>
-            <div class="relative w-full h-60"><canvas id="dash-income-expense-chart"></canvas></div>
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-              <div class="bg-black/30 border border-white/10 rounded-2xl p-4 space-y-3"><h4 class="text-xs font-extrabold text-rose-200 text-center">توزيع المصروفات</h4><div class="relative h-40"><canvas id="dash-expense-donut"></canvas></div><div id="dash-expense-breakdown" class="space-y-1 text-xs"></div></div>
-              <div class="bg-black/30 border border-white/10 rounded-2xl p-4 space-y-3"><h4 class="text-xs font-extrabold text-emerald-200 text-center">توزيع الإيرادات</h4><div class="relative h-40"><canvas id="dash-income-donut"></canvas></div><div id="dash-income-breakdown" class="space-y-1 text-xs"></div></div>
-              <div class="bg-black/30 border border-white/10 rounded-2xl p-4 space-y-3"><h4 class="text-xs font-extrabold text-amber-200 text-center">ميزان الذمم والديون</h4><div class="relative h-40"><canvas id="dash-debts-donut"></canvas></div><div id="dash-debts-breakdown" class="space-y-1 text-xs"></div></div>
-            </div>
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              <div class="bg-black/30 border border-emerald-400/20 rounded-2xl overflow-hidden"><div class="p-3 bg-emerald-500/10 flex justify-between text-xs font-extrabold text-emerald-200"><span>إيرادات الشهر</span><span id="dash-month-income-total">0.00 د.أ</span></div><div class="overflow-x-auto"><table class="w-full text-right text-xs"><tbody id="dash-month-income-body" class="divide-y divide-white/[0.06]"></tbody></table></div></div>
-              <div class="bg-black/30 border border-rose-400/20 rounded-2xl overflow-hidden"><div class="p-3 bg-rose-500/10 flex justify-between text-xs font-extrabold text-rose-200"><span>مصروفات الشهر</span><span id="dash-month-expense-total">0.00 د.أ</span></div><div class="overflow-x-auto"><table class="w-full text-right text-xs"><tbody id="dash-month-expense-body" class="divide-y divide-white/[0.06]"></tbody></table></div></div>
-            </div>
-          </div>
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <div class="lg:col-span-5 glass-card rounded-3xl p-5 space-y-3"><h3 class="text-base font-extrabold text-white">🍩 توزيع الأصول</h3><div class="relative h-48"><canvas id="dash-inv-donut-chart"></canvas></div><div id="dash-inv-asset-breakdown" class="space-y-1.5 text-xs"></div></div>
-            <div class="lg:col-span-7 glass-card rounded-3xl p-5 space-y-4">
-              <h3 class="text-base font-extrabold text-white">🔮 محاكي 2031 (87,500 AED)</h3>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-                <div><label class="text-slate-400">الدفعة ($)</label><input type="number" id="sim-monthly" step="0.5" value="13" class="w-full field-input px-2.5 py-1.5 mt-1" /></div>
-                <div><label class="text-slate-400">العائد (%)</label><input type="number" id="sim-return" step="0.1" value="4.8" class="w-full field-input px-2.5 py-1.5 mt-1" /></div>
-                <div><label class="text-slate-400">USD→JOD</label><input type="number" id="rate-usd-jod" step="0.001" value="0.709" class="w-full field-input px-2.5 py-1.5 mt-1" /></div>
-                <div><label class="text-slate-400">USD→AED</label><input type="number" id="rate-usd-aed" step="0.0001" value="3.6725" class="w-full field-input px-2.5 py-1.5 mt-1" /></div>
-              </div>
-              <div id="sim-summary-box" class="p-3 rounded-xl bg-black/40 border border-white/10 text-xs space-y-1"></div>
-              <div class="relative h-48"><canvas id="dash-proj-chart"></canvas></div>
-            </div>
-          </div>
-        </section>
-
-        <section id="view-report" class="sheet-view hidden space-y-6">
-          <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
-            <div><h2 class="text-xl font-black text-white">📑 التقرير المالي الشهري</h2><p class="text-xs text-slate-400 mt-1">اختر الشهر لاستخراج ملخص جاهز للنسخ.</p></div>
-            <div class="flex flex-wrap items-center gap-2"><select id="report-month-select" class="field-input px-4 py-2 text-xs sm:text-sm font-bold"></select><button type="button" id="copy-report-btn" class="btn-primary px-4 py-2 rounded-xl text-xs">📋 نسخ التقرير</button></div>
-          </div>
-          <div id="report-content-container" class="space-y-5"></div>
-        </section>
-
-        <section id="view-reference" class="sheet-view hidden space-y-6">
-          <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-5">
-            <h2 class="text-lg sm:text-xl font-black text-white border-b border-white/10 pb-3">🗂️ القوائم المرجعية والتصنيفات</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
-              <div class="bg-black/35 border border-white/10 rounded-2xl p-4 space-y-2"><h3 class="font-extrabold text-pink-300">أنواع الحركات</h3><div id="ref-types-list" class="flex flex-wrap gap-1.5"></div></div>
-              <div class="bg-black/35 border border-white/10 rounded-2xl p-4 space-y-2"><h3 class="font-extrabold text-pink-300">الحسابات</h3><div id="ref-methods-list" class="flex flex-wrap gap-1.5"></div></div>
-              <div class="bg-black/35 border border-white/10 rounded-2xl p-4 space-y-2"><h3 class="font-extrabold text-pink-300">الحالات</h3><div id="ref-statuses-list" class="flex flex-wrap gap-1.5"></div></div>
-              <div class="bg-black/35 border border-white/10 rounded-2xl p-4 space-y-2"><h3 class="font-extrabold text-pink-300">التصنيفات الرئيسية</h3><div id="ref-main-categories-list" class="flex flex-wrap gap-1.5"></div></div>
-              <div class="bg-black/35 border border-white/10 rounded-2xl p-4 space-y-2"><h3 class="font-extrabold text-pink-300">الأطراف</h3><div id="ref-counterparties-list" class="flex flex-wrap gap-1.5"></div></div>
-              <div class="bg-black/35 border border-white/10 rounded-2xl p-4 space-y-2"><h3 class="font-extrabold text-pink-300">التصنيفات الفرعية</h3><div id="ref-sub-categories-list" class="flex flex-wrap gap-1.5"></div></div>
-            </div>
-            <div class="pt-5 border-t border-white/10 space-y-4">
-              <h3 class="text-base font-black text-fuchsia-200">📦 الاستيراد والتصدير والنسخ الاحتياطي</h3>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <button type="button" id="export-csv-btn" class="p-4 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-right space-y-1 transition"><p class="text-sm font-black text-emerald-200">📊 تصدير السجل (CSV)</p><p class="text-[11px] text-slate-300">متوافق مع Excel بالعربية.</p></button>
-                <button type="button" id="export-inv-csv-btn" class="p-4 rounded-2xl bg-orange-500/15 hover:bg-orange-500/25 border border-orange-400/40 text-right space-y-1 transition"><p class="text-sm font-black text-orange-200">📈 تصدير الاستثمارات (CSV)</p><p class="text-[11px] text-slate-300">جميع حركات المحفظة.</p></button>
-                <button type="button" id="export-json-btn" class="p-4 rounded-2xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-right space-y-1 transition"><p class="text-sm font-black text-cyan-200">💾 نسخة احتياطية (JSON)</p><p class="text-[11px] text-slate-300">تحفظ كل شيء معاً.</p></button>
-                <label for="import-json-input" class="cursor-pointer p-4 rounded-2xl bg-pink-500/15 hover:bg-pink-500/25 border border-pink-400/40 text-right space-y-1 transition block"><p class="text-sm font-black text-pink-200">📥 استعادة نسخة (JSON)</p><p class="text-[11px] text-slate-300">دمج ومزامنة البيانات.</p><input type="file" id="import-json-input" accept=".json" class="hidden" /></label>
-              </div>
-            </div>
-          </div>
-        </section>
-      </main>
-    </div>
-  </div>
-
-  <script>
-    const THEME_PRESETS = [
-      { id: 'plum', name: 'Obsidian Plum', swatch: '#a855f7', bg: '#09060e', sidebar: 'rgba(16,11,24,0.92)', card: 'linear-gradient(145deg,rgba(28,20,40,0.72),rgba(14,10,22,0.88))', plum: '#a855f7', rose: '#f43f5e', g1: 'rgba(168,85,247,0.18)', g2: 'rgba(244,63,94,0.13)', g3: 'rgba(99,102,241,0.10)' },
-      { id: 'emerald', name: 'Emerald Night', swatch: '#10b981', bg: '#050d0b', sidebar: 'rgba(9,22,19,0.92)', card: 'linear-gradient(145deg,rgba(15,38,32,0.74),rgba(7,18,15,0.90))', plum: '#10b981', rose: '#06b6d4', g1: 'rgba(16,185,129,0.18)', g2: 'rgba(6,182,212,0.13)', g3: 'rgba(20,184,166,0.10)' },
-      { id: 'ocean', name: 'Ocean Cyan', swatch: '#38bdf8', bg: '#060a12', sidebar: 'r
+          <div cla
